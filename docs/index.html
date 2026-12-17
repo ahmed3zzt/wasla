@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wasla — وصلة | Use Muse as your coding agent</title>
+<meta name="description" content="Wasla lets Muse work as your coding agent inside your project folders, safely, over your private Tailscale network. وصلة بتخلي Muse يشتغل كـcoding agent جوه مشروعك بأمان.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e2026'/%3E%3Ctext x='32' y='45' font-family='Arial' font-size='38' font-weight='bold' fill='%23e8b34b' text-anchor='middle'%3EW%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="nav">
+  <a class="brand" href="#top">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1e2026"/><text x="32" y="46" font-family="Rubik,Arial,sans-serif" font-size="38" font-weight="800" fill="#e8b34b" text-anchor="middle">W</text></svg>
+    <span>Wasla <span class="brand-ar">وصلة</span></span>
+  </a>
+  <nav class="nav-links" id="navLinks">
+    <a href="#how" data-i18n="nav_how">How it works</a>
+    <a href="#safety" data-i18n="nav_safety">Safety</a>
+    <a href="#setup" data-i18n="nav_setup">Setup</a>
+    <a href="#faq" data-i18n="nav_faq">FAQ</a>
+  </nav>
+  <div class="nav-actions">
+    <button class="lang-btn" id="langBtn" type="button">العربية</button>
+    <a class="btn btn-gold btn-sm" href="#download" data-i18n="nav_download">Download</a>
+    <button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="hero-text reveal">
+      <svg class="logo logo-big" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1e2026"/><text x="32" y="46" font-family="Rubik,Arial,sans-serif" font-size="38" font-weight="800" fill="#e8b34b" text-anchor="middle">W</text></svg>
+      <h1 data-i18n="hero_title">Use Muse as your coding agent.</h1>
+      <p class="hero-sub" data-i18n="hero_sub">Wasla connects Muse to your project folders on your PC. It edits real files, runs your tests, and asks before anything important.</p>
+      <div class="hero-cta">
+        <a class="btn btn-gold" href="https://github.com/ahmed3zzt/wasla/releases/latest/download/Wasla_1.0.0_x64-setup.exe" data-i18n="hero_download">⬇ Download for Windows</a>
+        <a class="btn btn-ghost" href="https://github.com/ahmed3zzt/wasla" target="_blank" rel="noopener">GitHub</a>
+      </div>
+      <p class="hero-note" data-i18n="hero_note">Free · Open source · v1.0.0</p>
+    </div>
+
+    <div class="app-window reveal" aria-hidden="true">
+      <div class="app-bar">
+        <svg class="logo logo-xs" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1e2026"/><text x="32" y="46" font-family="Rubik,Arial,sans-serif" font-size="38" font-weight="800" fill="#e8b34b" text-anchor="middle">W</text></svg>
+        <span class="app-title">Wasla</span>
+        <span class="app-status"><i></i><span data-i18n="app_connected">Connected</span></span>
+      </div>
+      <div class="app-body">
+        <aside class="app-side">
+          <p class="app-proj active">my-project</p>
+          <p class="app-proj" data-i18n="app_files">Files</p>
+          <p class="app-proj" data-i18n="app_changes">Changes</p>
+          <p class="app-proj active"><span data-i18n="app_approvals">Approvals</span> <b class="badge">1</b></p>
+          <p class="app-proj" data-i18n="app_activity">Activity</p>
+        </aside>
+        <div class="app-main">
+          <div class="approval-card">
+            <p class="approval-what"><code>git commit</code></p>
+            <p class="approval-why" data-i18n="app_why">Muse wants your approval.</p>
+            <div class="approval-btns">
+              <span class="mini-btn mini-approve" data-i18n="app_approve">Approve</span>
+              <span class="mini-btn mini-deny" data-i18n="app_deny">Deny</span>
+            </div>
+          </div>
+          <ul class="activity-list">
+            <li><span class="tick">✓</span> <code>write_file</code> src/app.js</li>
+            <li><span class="tick">✓</span> <code>bun test</code></li>
+            <li>🔒 <code>.env</code> <span data-i18n="app_locked">locked</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <h2 class="reveal" data-i18n="how_title">How it works</h2>
+    <div class="steps">
+      <article class="step reveal"><span class="step-num">1</span><h3 data-i18n="how_1t">Add your project</h3><p data-i18n="how_1">Pick a folder in Wasla. Only that folder is reachable.</p></article>
+      <article class="step reveal"><span class="step-num">2</span><h3 data-i18n="how_2t">Connect Muse</h3><p data-i18n="how_2">One Tailscale command + your token, through Muse's secure setup.</p></article>
+      <article class="step reveal"><span class="step-num">3</span><h3 data-i18n="how_3t">Just ask</h3><p data-i18n="how_3">Muse codes in your project. You approve anything important.</p></article>
+    </div>
+  </section>
+
+  <section class="section" id="features">
+    <div class="grid">
+      <article class="card reveal"><div class="card-icon">📁</div><h3 data-i18n="feat_1t">Your folders only</h3><p data-i18n="feat_1">Nothing else on your PC.</p></article>
+      <article class="card reveal"><div class="card-icon">✅</div><h3 data-i18n="feat_2t">Approvals</h3><p data-i18n="feat_2">Deletes, installs and commits wait for you.</p></article>
+      <article class="card reveal"><div class="card-icon">🔒</div><h3 data-i18n="feat_3t">Secrets locked</h3><p data-i18n="feat_3">.env and keys can never be opened.</p></article>
+      <article class="card reveal"><div class="card-icon">↩️</div><h3 data-i18n="feat_4t">Undo built in</h3><p data-i18n="feat_4">Backups for writes, trash for deletes.</p></article>
+    </div>
+  </section>
+
+  <section class="section" id="safety">
+    <h2 class="reveal" data-i18n="safe_title">You stay in control</h2>
+    <div class="tiers">
+      <article class="tier reveal"><h3><span class="dot-green"></span><span data-i18n="safe_free_t">Free</span></h3><p data-i18n="safe_free">Read, edit, search, run dev commands.</p></article>
+      <article class="tier tier-ask reveal"><h3><span class="dot-gold"></span><span data-i18n="safe_ask_t">Ask first</span></h3><p data-i18n="safe_ask">Delete, install, git commit/push, sensitive config.</p></article>
+      <article class="tier reveal"><h3><span class="dot-red"></span><span data-i18n="safe_no_t">Forbidden</span></h3><p data-i18n="safe_no">Secrets, and anything outside your projects.</p></article>
+    </div>
+    <p class="safe-note reveal" data-i18n="safe_note">Private Tailscale network only. Never exposed to the internet.</p>
+  </section>
+
+  <section class="section" id="setup">
+    <h2 class="reveal" data-i18n="setup_title">Setup in 5 minutes</h2>
+    <ol class="setup-list">
+      <li class="reveal"><p data-i18n="setup_1">Install Wasla below. If SmartScreen warns, choose “More info → Run anyway”.</p></li>
+      <li class="reveal"><p><span data-i18n="setup_2">Install Tailscale and sign in.</span> <a class="text-link" href="https://tailscale.com/download/windows" target="_blank" rel="noopener" data-i18n="setup_2link">Download ↗</a></p></li>
+      <li class="reveal"><p data-i18n="setup_3">Open Wasla → Add project → pick your folder.</p></li>
+      <li class="reveal"><div><p data-i18n="setup_4">Run in PowerShell:</p>
+        <div class="code-row" dir="ltr"><code id="serveCmd">tailscale serve --bg 8765</code><button class="copy-btn" type="button" data-copy="serveCmd" data-i18n="copy">Copy</button></div></div></li>
+      <li class="reveal"><p data-i18n="setup_5">Wasla Settings → Copy MCP token → give it to Muse in its secure setup. Never paste it in chat.</p></li>
+    </ol>
+  </section>
+
+  <section class="section" id="download">
+    <h2 class="reveal" data-i18n="dl_title">Download</h2>
+    <div class="dl-cards">
+      <article class="dl-card dl-main reveal">
+        <h3>Windows</h3>
+        <p><code dir="ltr">Wasla_1.0.0_x64-setup.exe</code></p>
+        <a class="btn btn-gold" href="https://github.com/ahmed3zzt/wasla/releases/latest/download/Wasla_1.0.0_x64-setup.exe" data-i18n="dl_btn">Download installer</a>
+      </article>
+      <article class="dl-card reveal">
+        <h3 data-i18n="dl_releases_t">Releases</h3>
+        <p data-i18n="dl_releases">All versions + notes.</p>
+        <a class="btn btn-ghost" href="https://github.com/ahmed3zzt/wasla/releases" target="_blank" rel="noopener">GitHub Releases</a>
+      </article>
+      <article class="dl-card reveal">
+        <h3 data-i18n="dl_source_t">Source code</h3>
+        <p data-i18n="dl_source">Rust + Tauri 2. Build it yourself.</p>
+        <a class="btn btn-ghost" href="https://github.com/ahmed3zzt/wasla" target="_blank" rel="noopener">GitHub</a>
+      </article>
+      <article class="dl-card reveal">
+        <h3>Tailscale</h3>
+        <p data-i18n="dl_tailscale">Required for the private connection.</p>
+        <a class="btn btn-ghost" href="https://tailscale.com/download/windows" target="_blank" rel="noopener" data-i18n="dl_tailscale_btn">Download Tailscale</a>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <h2 class="reveal" data-i18n="faq_title">FAQ</h2>
+    <div class="faq-list">
+      <details class="reveal"><summary data-i18n="faq_1q">Is my PC exposed to the internet?</summary><p data-i18n="faq_1a">No. Wasla is reachable only inside your private Tailscale network, with your secret token.</p></details>
+      <details class="reveal"><summary data-i18n="faq_2q">Can Muse read my .env?</summary><p data-i18n="faq_2a">Never. Secrets are blocked in Wasla itself.</p></details>
+      <details class="reveal"><summary data-i18n="faq_3q">Does my PC need to stay on?</summary><p data-i18n="faq_3a">Yes. Quit Wasla from the tray and the connection is cut.</p></details>
+      <details class="reveal"><summary data-i18n="faq_4q">Why the Windows warning?</summary><p data-i18n="faq_4a">The installer isn't code-signed yet. The source is public on GitHub.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-brand">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1e2026"/><text x="32" y="46" font-family="Rubik,Arial,sans-serif" font-size="38" font-weight="800" fill="#e8b34b" text-anchor="middle">W</text></svg>
+    <strong>Wasla · وصلة</strong>
+  </div>
+  <nav class="footer-links">
+    <a href="https://github.com/ahmed3zzt/wasla" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://github.com/ahmed3zzt/wasla/releases" target="_blank" rel="noopener" data-i18n="footer_releases">Releases</a>
+    <a href="https://tailscale.com" target="_blank" rel="noopener">Tailscale</a>
+  </nav>
+  <p class="footer-copy">© <span id="year">2026</span> Wasla</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
