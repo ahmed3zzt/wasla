@@ -1,0 +1,33 @@
+# The desktop app in src-tauri/ is its own crate/workspace so the
+# headless CLI build here never needs WebView/Tauri system libraries.
+[workspace]
+members = ["."]
+exclude = ["src-tauri"]
+
+[package]
+name = "wasla"
+version = "1.0.0"
+edition = "2021"
+description = "Wasla — local MCP bridge: lets Muse read/write/patch files and run allowlisted dev commands inside allowed project folders, over Tailscale Serve HTTPS + bearer token."
+license = "MIT"
+
+[lib]
+name = "wasla"
+path = "src/lib.rs"
+
+[[bin]]
+name = "wasla"
+path = "src/main.rs"
+
+[dependencies]
+axum = "0.8"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "process", "time", "io-util", "signal", "net"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+getrandom = "0.3"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true

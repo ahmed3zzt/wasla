@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wasla</title>
+<style>
+:root{
+  --bg:#17181c; --panel:#1e2026; --raised:#23262e; --border:#2c2f38;
+  --text:#e8e6e1; --muted:#9a978f; --accent:#e8b34b; --on-accent:#17181c;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-size:16px;line-height:1.55;
+  font-family:system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:5px}
+::-webkit-scrollbar-track{background:transparent}
+
+#app{display:flex;height:100vh}
+
+/* ---------------------------------------------------------- sidebar */
+#sidebar{width:264px;flex:0 0 264px;background:var(--panel);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;padding:22px 16px 16px}
+.logo{font-size:26px;font-weight:800;letter-spacing:-.02em;padding:0 8px 18px}
+.logo .dot{color:var(--accent)}
+#projects{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+.project{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;
+  border:none;color:var(--text);padding:10px;border-radius:10px;font-size:16px}
+.project:hover{background:var(--raised)}
+.project.active{background:var(--raised)}
+.project .pdot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:0 0 8px}
+.project.enabled .pdot{background:var(--accent)}
+.project .pname{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.project .menu-btn{background:none;border:none;color:var(--muted);font-size:18px;line-height:1;
+  padding:4px 6px;border-radius:6px;visibility:hidden}
+.project:hover .menu-btn,.project.active .menu-btn{visibility:visible}
+.project .menu-btn:hover{color:var(--text);background:var(--border)}
+#add-project{margin-top:14px;width:100%;padding:12px;border:none;border-radius:10px;
+  background:var(--accent);color:var(--on-accent);font-size:16px;font-weight:750}
+#add-project:hover{filter:brightness(1.07)}
+#side-foot{margin-top:18px;padding-top:14px;border-top:1px solid var(--border);
+  display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;padding-left:8px}
+#side-foot .grow{flex:1}
+#settings-btn{background:none;border:none;color:var(--muted);font-size:15px;padding:6px 8px;border-radius:8px}
+#settings-btn:hover{color:var(--text);background:var(--raised)}
+
+/* ------------------------------------------------------------- main */
+#main{flex:1;min-width:0;display:flex;flex-direction:column;padding:34px 44px 28px;overflow:hidden}
+#project-head h1{margin:0;font-size:32px;letter-spacing:-.02em}
+#project-path{color:var(--muted);font-size:14px;margin-top:4px;word-break:break-all}
+#tabs{display:flex;gap:8px;margin:26px 0 20px}
+.tab{background:var(--raised);color:var(--muted);border:none;border-radius:999px;
+  padding:8px 20px;font-size:15px;font-weight:650;display:flex;align-items:center;gap:8px}
+.tab:hover{color:var(--text)}
+.tab.active{background:var(--accent);color:var(--on-accent)}
+.badge{background:var(--bg);color:var(--accent);border-radius:999px;min-width:22px;height:22px;
+  display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;padding:0 6px}
+.tab.active .badge{background:var(--on-accent);color:var(--accent)}
+#tab-body{flex:1;min-height:0;overflow-y:auto;padding-bottom:10px}
+.empty{color:var(--muted);padding:48px 0;text-align:center;font-size:17px}
+.empty .big{color:var(--text);font-size:22px;font-weight:700;margin-bottom:8px}
+
+/* ------------------------------------------------------------ files */
+#files-wrap{display:flex;gap:28px;height:100%;min-height:0}
+#tree{width:300px;flex:0 0 300px;overflow-y:auto;padding-right:6px}
+.trow{display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:8px;cursor:pointer;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+.trow:hover{background:var(--panel)}
+.trow.selected{background:var(--raised)}
+.trow .chev{color:var(--muted);width:14px;flex:0 0 14px;font-size:11px;text-align:center}
+.trow .tname{overflow:hidden;text-overflow:ellipsis}
+.trow.locked,.trow.skipped{color:var(--muted);cursor:default}
+.trow .tag{margin-left:auto;font-size:11px;color:var(--muted)}
+#viewer{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;background:var(--panel);
+  border-radius:14px;overflow:hidden}
+#viewer-head{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--border)}
+#viewer-path{flex:1;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#viewer-body{flex:1;min-height:0;overflow:auto;padding:16px 0}
+#viewer-body table{border-collapse:collapse;width:100%}
+#viewer-body td{vertical-align:top;padding:0}
+#viewer-body .ln{color:var(--muted);text-align:right;padding:0 16px;user-select:none;width:1%;
+  font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.7}
+#viewer-body .lc{font-family:ui-monospace,Consolas,monospace;font-size:13.5px;line-height:1.7;
+  white-space:pre;padding-right:20px}
+.viewer-empty{color:var(--muted);padding:44px;text-align:center}
+
+/* ---------------------------------------------------------- changes */
+.branch{color:var(--muted);margin-bottom:16px;font-size:15px}
+.branch b{color:var(--text)}
+.change{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:var(--panel);
+  border:none;color:var(--text);border-radius:12px;padding:14px 18px;margin-bottom:8px;font-size:15px}
+.change:hover{background:var(--raised)}
+.change .st{color:var(--accent);font-weight:800;font-family:ui-monospace,Consolas,monospace;min-width:26px}
+.diff{background:var(--panel);border-radius:12px;padding:16px 0;margin:0 0 14px;overflow-x:auto}
+.diff div{font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.65;
+  white-space:pre;padding:0 18px}
+.diff .add{color:var(--accent)}
+.diff .del{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1px}
+.diff .hunk{color:var(--muted);font-weight:700}
+
+/* -------------------------------------------------------- approvals */
+.approval{background:var(--panel);border-radius:14px;padding:20px 22px;margin-bottom:12px}
+.approval .sum{font-size:17px;font-weight:650}
+.approval .meta{color:var(--muted);font-size:14px;margin:6px 0 16px}
+.approval .meta .left{color:var(--accent);font-weight:700}
+.btn{border:none;border-radius:9px;padding:10px 22px;font-size:15px;font-weight:750}
+.btn-accent{background:var(--accent);color:var(--on-accent)}
+.btn-accent:hover{filter:brightness(1.07)}
+.btn-quiet{background:var(--raised);color:var(--text)}
+.btn-quiet:hover{background:var(--border)}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap}
+.history{margin-top:30px}
+.history h3{color:var(--muted);font-size:14px;text-transform:uppercase;letter-spacing:.08em;margin:0 0 12px}
+.hist-row{display:flex;gap:14px;padding:9px 4px;color:var(--muted);font-size:15px}
+.hist-row .dec{font-weight:750;min-width:82px}
+.hist-row .dec.approved{color:var(--accent)}
+
+/* ------------------------------------------------------------ modal */
+.overlay{position:fixed;inset:0;background:rgba(10,10,12,.72);display:none;
+  align-items:center;justify-content:center;padding:16px;z-index:50}
+.overlay.open{display:flex}
+/* Fixed max height + flex column: header and footer (project name,
+   Add/Cancel) are always visible; only the middle scrolls. A folder
+   with many entries can never push the buttons off-screen. */
+.modal{background:var(--panel);border:1px solid var(--border);border-radius:16px;
+  width:100%;max-width:560px;max-height:85vh;min-height:0;overflow:hidden;
+  display:flex;flex-direction:column;padding:26px}
+.modal>*{flex:0 0 auto}
+.modal .modal-scroll{flex:1 1 auto;min-height:0;overflow-y:auto}
+.modal .foot{flex:0 0 auto;border-top:1px solid var(--border);padding-top:16px}
+.modal h2{margin:0 0 6px;font-size:23px}
+.modal .sub{color:var(--muted);margin:0 0 18px;font-size:15px}
+.modal label{display:block;font-weight:650;font-size:14px;margin:14px 0 7px}
+.modal input[type=text]{width:100%;padding:11px 13px;background:var(--bg);color:var(--text);
+  border:1px solid var(--border);border-radius:9px;font-size:15px;font-family:inherit}
+.modal input[type=text]:focus{outline:none;border-color:var(--accent)}
+.modal .foot{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+.link-btn{background:none;border:none;color:var(--muted);font-size:14px;padding:6px 0;text-decoration:underline}
+.link-btn:hover{color:var(--text)}
+
+/* ------------------------------------------------------------ activity */
+#activity-bar{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.seg{display:flex;background:var(--raised);border-radius:999px;padding:3px}
+.seg button{background:none;border:none;color:var(--muted);border-radius:999px;
+  padding:6px 16px;font-size:14px;font-weight:650}
+.seg button.active{background:var(--accent);color:var(--on-accent)}
+#activity-bar .grow{flex:1}
+.day-head{color:var(--muted);font-size:13px;font-weight:750;letter-spacing:.06em;
+  text-transform:uppercase;margin:22px 0 8px}
+.day-head:first-child{margin-top:2px}
+.act-row{display:flex;align-items:center;gap:14px;padding:11px 14px;border-radius:10px}
+.act-row:hover{background:var(--panel)}
+.act-time{color:var(--muted);font-size:13px;flex:0 0 52px;font-variant-numeric:tabular-nums}
+.act-label{font-weight:650;flex:0 0 190px}
+.act-target{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-family:ui-monospace,Consolas,monospace;font-size:13.5px;color:var(--muted)}
+.act-err{color:#e08a7b;font-size:13px}
+.chip-ok,.chip-err{flex:0 0 auto;font-size:12px;font-weight:750;border-radius:999px;padding:2px 10px}
+.chip-ok{background:var(--raised);color:var(--accent)}
+.chip-err{background:var(--raised);color:#e08a7b}
+@media (max-width:760px){.act-label{flex:1}.act-target{display:none}}
+
+/* folder picker */
+#crumbs{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:12px;font-size:14px}
+.crumb{background:var(--raised);border:none;color:var(--text);border-radius:7px;padding:5px 10px;font-size:14px}
+.crumb:hover{background:var(--border)}
+.crumb-sep{color:var(--muted)}
+#picker-filter{margin-bottom:10px}
+#picker-browse{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+#picker-browse[hidden]{display:none}
+#picker-list{flex:1 1 auto;min-height:96px;overflow-y:auto;border:1px solid var(--border);
+  border-radius:12px;padding:6px}
+.pick{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:none;
+  color:var(--text);padding:10px 12px;border-radius:8px;font-size:16px}
+.pick:hover{background:var(--raised)}
+.pick .kind{margin-left:auto;color:var(--muted);font-size:12px}
+#picker-selected{margin-top:14px;background:var(--bg);border-radius:9px;padding:11px 13px;
+  font-family:ui-monospace,Consolas,monospace;font-size:13.5px;word-break:break-all;color:var(--accent)}
+.check{display:flex;gap:9px;align-items:center;color:var(--muted);font-size:14px;margin-top:12px;cursor:pointer}
+.check input{accent-color:var(--accent);width:16px;height:16px}
+
+/* settings */
+.set-row{display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid var(--border)}
+.set-row:first-of-type{border-top:none}
+.set-row .grow{flex:1}
+.set-row .t{font-weight:650}
+.set-row .d{color:var(--muted);font-size:14px}
+.chip{background:var(--raised);color:var(--muted);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:650}
+.chip.on{color:var(--accent)}
+#new-token{display:none;margin-top:12px;background:var(--bg);border-radius:9px;padding:12px;
+  font-family:ui-monospace,Consolas,monospace;font-size:13px;word-break:break-all}
+
+/* setup guide */
+.step{display:flex;gap:14px;padding:15px 0;border-top:1px solid var(--border)}
+.step:first-of-type{border-top:none}
+.step-num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent);
+  color:var(--bg);font-weight:800;display:flex;align-items:center;justify-content:center}
+.step .grow{flex:1;min-width:0}
+.step .t{font-weight:700;font-size:16px}
+.step .d{color:var(--muted);font-size:14px;line-height:1.65;margin-top:3px}
+.step code{background:var(--bg);border:1px solid var(--border);padding:1px 7px;
+  border-radius:6px;font-size:13px;word-break:break-all}
+.step .btn{margin-top:10px}
+.warn{color:var(--accent);font-weight:650}
+
+/* menu + toast */
+#menu{position:fixed;background:var(--raised);border:1px solid var(--border);border-radius:12px;
+  padding:6px;z-index:60;display:none;min-width:190px;box-shadow:0 18px 44px rgba(0,0,0,.5)}
+#menu button{display:block;width:100%;text-align:left;background:none;border:none;color:var(--text);
+  padding:10px 12px;border-radius:8px;font-size:15px}
+#menu button:hover{background:var(--border)}
+#toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--raised);color:var(--text);border:1px solid var(--border);border-radius:11px;
+  padding:13px 22px;font-size:15px;font-weight:600;opacity:0;pointer-events:none;
+  transition:opacity .18s,transform .18s;z-index:80;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media (max-width:820px){
+  #app{flex-direction:column}
+  #sidebar{width:100%;flex:none;border-right:none;border-bottom:1px solid var(--border);padding:14px 16px}
+  .logo{padding:0 4px 10px;font-size:22px}
+  #projects{flex-direction:row;overflow-x:auto;overflow-y:hidden}
+  .project{width:auto;flex:0 0 auto}
+  .project .menu-btn{visibility:visible}
+  #add-project{width:auto;padding:10px 18px}
+  #side-foot{margin-top:10px}
+  #main{padding:22px 18px}
+  #files-wrap{flex-direction:column}
+  #tree{width:100%;flex:none;max-height:38%}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar">
+    <div class="logo">Wasla<span class="dot">.</span></div>
+    <nav id="projects" aria-label="Projects"></nav>
+    <button id="add-project">+ Add project</button>
+    <div id="side-foot">
+      <span id="foot-version"></span>
+      <span class="grow"></span>
+      <span id="foot-status">connected</span>
+      <button id="settings-btn" title="Settings">Settings</button>
+    </div>
+  </aside>
+
+  <main id="main">
+    <div id="project-head">
+      <h1 id="project-name">Wasla</h1>
+      <div id="project-path"></div>
+    </div>
+    <div id="tabs" role="tablist">
+      <button class="tab" data-tab="files" role="tab">Files</button>
+      <button class="tab" data-tab="changes" role="tab">Changes</button>
+      <button class="tab" data-tab="approvals" role="tab">Approvals <span class="badge" id="approvals-badge" hidden>0</span></button>
+      <button class="tab" data-tab="activity" role="tab">Activity</button>
+    </div>
+    <div id="tab-body"></div>
+  </main>
+</div>
+
+<!-- add project / folder picker -->
+<div class="overlay" id="picker-overlay">
+  <div class="modal" role="dialog" aria-label="Add project">
+    <h2>Add project</h2>
+    <p class="sub">Pick a folder on this PC. Muse can work inside it, nowhere else.</p>
+    <div id="picker-browse">
+      <div id="crumbs"></div>
+      <input type="text" id="picker-filter" placeholder="Filter folders">
+      <div id="picker-list"></div>
+      <label class="check"><input type="checkbox" id="picker-hidden"> Show hidden folders</label>
+    </div>
+    <div id="picker-selected">No folder selected</div>
+    <div id="picker-manual" hidden>
+      <label for="manual-path">Folder path</label>
+      <input type="text" id="manual-path" placeholder="E:\play\my-project">
+    </div>
+    <label for="project-name-input">Project name</label>
+    <input type="text" id="project-name-input" placeholder="my-project">
+    <div><button class="link-btn" id="picker-toggle">Type the path instead</button></div>
+    <div class="foot">
+      <button class="btn btn-quiet" data-close>Cancel</button>
+      <button class="btn btn-accent" id="picker-add">Add project</button>
+    </div>
+  </div>
+</div>
+
+<!-- settings -->
+<div class="overlay" id="settings-overlay">
+  <div class="modal" role="dialog" aria-label="Settings">
+    <h2>Settings</h2>
+    <p class="sub" id="settings-sub"></p>
+    <div class="modal-scroll">
+    <div class="set-row">
+      <div class="grow"><div class="t">Permissions</div><div class="d" id="perm-desc"></div></div>
+      <span class="chip" id="chip-approval"></span>
+      <span class="chip" id="chip-secrets"></span>
+      <span class="chip" id="chip-shell"></span>
+    </div>
+    <div class="set-row">
+      <div class="grow"><div class="t">Setup guide</div><div class="d">The 5 steps to connect Muse, any time you need them.</div></div>
+      <button class="btn btn-quiet" id="open-guide">Open guide</button>
+    </div>
+    <div class="set-row">
+      <div class="grow"><div class="t">Tailscale</div><div class="d">Command that exposes Wasla to your tailnet.</div></div>
+      <button class="btn btn-quiet" id="copy-tailscale">Copy command</button>
+    </div>
+    <div class="set-row">
+      <div class="grow"><div class="t">MCP token</div><div class="d">Regenerating kills the old token immediately.</div>
+        <div id="new-token"></div></div>
+      <button class="btn btn-quiet" id="copy-token">Copy MCP token</button>
+      <button class="btn btn-quiet" id="regen-token">Regenerate</button>
+    </div>
+    <div class="set-row">
+      <div class="grow"><div class="t">Data folder</div><div class="d" id="data-folder"></div></div>
+    </div>
+    <div class="set-row">
+      <div class="grow"><div class="t">Log out</div><div class="d">End this UI session.</div></div>
+      <button class="btn btn-quiet" id="logout">Log out</button>
+    </div>
+    </div>
+    <div class="foot"><button class="btn btn-accent" data-close>Done</button></div>
+  </div>
+</div>
+
+<!-- setup guide / first-run onboarding -->
+<div class="overlay" id="guide-overlay">
+  <div class="modal" role="dialog" aria-label="Setup guide">
+    <h2>Connect Muse to this PC</h2>
+    <p class="sub">Five steps, about five minutes. You can reopen this guide any time from Settings.</p>
+    <div class="modal-scroll">
+    <div class="step"><div class="step-num">1</div><div class="grow">
+      <div class="t">Add your project folder</div>
+      <div class="d">Pick the folder Muse may work in. Muse can touch that folder only, nowhere else on this PC.</div>
+      <button class="btn btn-accent" id="guide-add">Add project folder</button>
+    </div></div>
+    <div class="step"><div class="step-num">2</div><div class="grow">
+      <div class="t">Install Tailscale and sign in</div>
+      <div class="d">Tailscale makes a private network between this PC and Muse. Run this in PowerShell, then open Tailscale and sign in:</div>
+      <div class="d"><code>winget install --id Tailscale.Tailscale -e</code></div>
+      <button class="btn btn-quiet" id="guide-copy-winget">Copy command</button>
+    </div></div>
+    <div class="step"><div class="step-num">3</div><div class="grow">
+      <div class="t">Expose Wasla on your tailnet</div>
+      <div class="d">Run this once in PowerShell. It gives Wasla a private https address that only your own devices can reach:</div>
+      <div class="d"><code id="guide-serve-cmd">tailscale serve --bg --https=443 http://127.0.0.1:8765</code></div>
+      <button class="btn btn-quiet" id="guide-copy-serve">Copy command</button>
+    </div></div>
+    <div class="step"><div class="step-num">4</div><div class="grow">
+      <div class="t">Connect Muse</div>
+      <div class="d">In your Muse, send your ts.net address — it looks like
+        <code>https://your-pc.tail1234.ts.net</code> (Tailscale shows it, or run
+        <code>tailscale serve status</code>). Muse replies with a secure link:
+        paste the MCP token <span class="warn">only into that secure link, never into the chat</span>.</div>
+      <button class="btn btn-quiet" id="guide-copy-token">Copy MCP token</button>
+    </div></div>
+    <div class="step"><div class="step-num">5</div><div class="grow">
+      <div class="t">You stay in control</div>
+      <div class="d">Ordinary code work happens freely inside your project folders.
+        Important actions — deletes, installs, git push, shell commands — wait for
+        your approval here. Secret files like <code>.env</code> are always off-limits.</div>
+    </div></div>
+    </div>
+    <div class="foot"><button class="btn btn-accent" data-close>Done</button></div>
+  </div>
+</div>
+
+<!-- confirm -->
+<div class="overlay" id="confirm-overlay">
+  <div class="modal" role="dialog" aria-label="Confirm">
+    <h2 id="confirm-title">Are you sure?</h2>
+    <p class="sub" id="confirm-text"></p>
+    <div class="foot">
+      <button class="btn btn-quiet" data-close>Cancel</button>
+      <button class="btn btn-accent" id="confirm-yes">Yes</button>
+    </div>
+  </div>
+</div>
+
+<div id="menu"></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
+  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+let projects = [];
+let status = null;
+let approvals = {pending: [], history: []};
+let currentId = localStorage.getItem("wasla.project") || null;
+let currentTab = "files";
+let approvalsFetchedAt = 0;
+
+async function api(path, opts) {
+  const res = await fetch(path, Object.assign({headers: {"Content-Type": "application/json"}}, opts || {}));
+  if (res.status === 401) { location.href = "/ui/login"; throw new Error("login required"); }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || ("request failed: " + res.status));
+  return data;
+}
+let toastTimer = null;
+function toast(msg) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
+}
+function current() { return projects.find((p) => p.id === currentId) || null; }
+
+/* ------------------------------------------------------------- sidebar */
+function renderProjects() {
+  const nav = $("#projects");
+  nav.innerHTML = "";
+  for (const p of projects) {
+    const row = document.createElement("div");
+    row.className = "project" + (p.enabled ? " enabled" : "") + (p.id === currentId ? " active" : "");
+    row.setAttribute("role", "button");
+    row.tabIndex = 0;
+    row.innerHTML = '<span class="pdot"></span><span class="pname">' + esc(p.name) + "</span>" +
+      '<button class="menu-btn" title="Project options" aria-label="Project options">···</button>';
+    row.addEventListener("click", () => selectProject(p.id));
+    row.addEventListener("keydown", (e) => { if (e.key === "Enter") selectProject(p.id); });
+    row.querySelector(".menu-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      openProjectMenu(p, e.currentTarget);
+    });
+    nav.appendChild(row);
+  }
+  const p = current();
+  $("#project-name").textContent = p ? p.name : "Wasla";
+  $("#project-path").textContent = p ? p.root + (p.enabled ? "" : "  ·  disabled") : "";
+}
+function selectProject(id) {
+  currentId = id;
+  localStorage.setItem("wasla.project", id);
+  renderProjects();
+  renderTab();
+}
+
+let menuProject = null;
+function openProjectMenu(p, anchor) {
+  menuProject = p;
+  const menu = $("#menu");
+  menu.innerHTML =
+    '<button data-act="toggle">' + (p.enabled ? "Disable project" : "Enable project") + "</button>" +
+    '<button data-act="remove">Remove project</button>';
+  const r = anchor.getBoundingClientRect();
+  menu.style.display = "block";
+  menu.style.left = Math.min(r.left, innerWidth - 210) + "px";
+  menu.style.top = (r.bottom + 6) + "px";
+  menu.querySelectorAll("button").forEach((b) => b.addEventListener("click", async () => {
+    closeMenu();
+    try {
+      if (b.dataset.act === "toggle") {
+        await api("/api/projects/" + encodeURIComponent(p.id) + "/toggle",
+          {method: "POST", body: JSON.stringify({enabled: !p.enabled})});
+        toast(p.enabled ? "Project disabled" : "Project enabled");
+        await loadAll();
+      } else {
+        confirmDialog("Remove " + p.name + "?",
+          "Muse loses access to this folder. Your files are not touched.",
+          async () => {
+            await api("/api/projects/" + encodeURIComponent(p.id), {method: "DELETE"});
+            if (currentId === p.id) currentId = null;
+            toast("Project removed");
+            await loadAll();
+          });
+      }
+    } catch (e) { toast(e.message); }
+  }));
+}
+function closeMenu() { $("#menu").style.display = "none"; menuProject = null; }
+document.addEventListener("click", (e) => { if (!e.target.closest("#menu")) closeMenu(); });
+
+/* ---------------------------------------------------------------- tabs */
+document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => {
+  currentTab = t.dataset.tab;
+  renderTab();
+}));
+function renderTab() {
+  document.querySelectorAll(".tab").forEach((t) =>
+    t.classList.toggle("active", t.dataset.tab === currentTab));
+  const body = $("#tab-body");
+  if (!current()) {
+    body.innerHTML = '<div class="empty"><div class="big">No project yet</div>' +
+      "Add a folder and Muse can start working in it.</div>";
+    return;
+  }
+  if (currentTab === "files") renderFiles(body);
+  else if (currentTab === "changes") renderChanges(body);
+  else if (currentTab === "activity") renderActivity(body);
+  else renderApprovals(body);
+}
+
+/* --------------------------------------------------------------- files */
+let treeState = {};
+async function renderFiles(body) {
+  const p = current();
+  body.innerHTML = '<div id="files-wrap"><div id="tree"></div>' +
+    '<div id="viewer"><div class="viewer-empty">Pick a file to view it.</div></div></div>';
+  treeState = {};
+  await loadTreeLevel($("#tree"), p, ".", 0);
+}
+async function loadTreeLevel(container, p, path, depth) {
+  let data;
+  try {
+    data = await api("/api/projects/" + encodeURIComponent(p.id) + "/tree?path=" + encodeURIComponent(path));
+  } catch (e) { container.innerHTML = '<div class="empty">' + esc(e.message) + "</div>"; return; }
+  for (const e of data.entries) {
+    const row = document.createElement("div");
+    row.className = "trow" + (e.locked ? " locked" : "") + (e.skipped ? " skipped" : "");
+    row.style.paddingLeft = (8 + depth * 18) + "px";
+    const chev = e.type === "dir" && !e.skipped ? "▸" : "";
+    const tag = e.locked ? "locked" : (e.skipped ? "skipped" : "");
+    row.innerHTML = '<span class="chev">' + chev + '</span><span class="tname">' + esc(e.name) +
+      "</span>" + (tag ? '<span class="tag">' + tag + "</span>" : "");
+    row.title = e.path;
+    const kids = document.createElement("div");
+    kids.hidden = true;
+    if (e.type === "dir" && !e.skipped) {
+      row.addEventListener("click", async () => {
+        const open = kids.hidden;
+        kids.hidden = !open;
+        row.querySelector(".chev").textContent = open ? "▾" : "▸";
+        if (open && !kids.dataset.loaded) {
+          kids.dataset.loaded = "1";
+          await loadTreeLevel(kids, p, e.path, depth + 1);
+        }
+      });
+    } else if (e.type === "file" && !e.locked) {
+      row.addEventListener("click", () => {
+        document.querySelectorAll(".trow.selected").forEach((r) => r.classList.remove("selected"));
+        row.classList.add("selected");
+        viewFile(p, e.path);
+      });
+    }
+    container.appendChild(row);
+    container.appendChild(kids);
+  }
+  if (!data.entries.length && depth === 0)
+    container.innerHTML = '<div class="empty">This folder is empty.</div>';
+}
+async function viewFile(p, path) {
+  const viewer = $("#viewer");
+  viewer.innerHTML = '<div class="viewer-empty">Loading…</div>';
+  let f;
+  try {
+    f = await api("/api/projects/" + encodeURIComponent(p.id) + "/file?path=" + encodeURIComponent(path));
+  } catch (e) {
+    viewer.innerHTML = '<div class="viewer-empty">' + esc(e.message) + "</div>";
+    return;
+  }
+  const lines = f.content.split("\n");
+  let rows = "";
+  lines.forEach((line, i) => {
+    rows += '<tr><td class="ln">' + (i + 1) + '</td><td class="lc">' + esc(line || " ") + "</td></tr>";
+  });
+  viewer.innerHTML =
+    '<div id="viewer-head"><span id="viewer-path">' + esc(f.path) + "</span>" +
+    (f.truncated ? '<span class="chip">truncated</span>' : "") +
+    '<button class="btn btn-quiet" id="copy-file">Copy</button></div>' +
+    '<div id="viewer-body"><table>' + rows + "</table></div>";
+  $("#copy-file").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(f.content); toast("Copied"); }
+    catch (e) { toast("Copy failed"); }
+  });
+}
+
+/* ------------------------------------------------------------- changes */
+async function renderChanges(body) {
+  const p = current();
+  body.innerHTML = '<div class="empty">Loading…</div>';
+  let s;
+  try { s = await api("/api/projects/" + encodeURIComponent(p.id) + "/git/status"); }
+  catch (e) { body.innerHTML = '<div class="empty">' + esc(e.message) + "</div>"; return; }
+  if (!s.is_repo) {
+    body.innerHTML = '<div class="empty"><div class="big">Not a git repository</div>' +
+      "Changes appear here once this folder is a git repo.</div>";
+    return;
+  }
+  let html = '<div class="branch">Branch <b>' + esc(s.branch || "—") + "</b></div>";
+  if (!s.files.length) html += '<div class="empty">Working tree clean. Nothing changed.</div>';
+  body.innerHTML = html;
+  for (const f of s.files) {
+    const btn = document.createElement("button");
+    btn.className = "change";
+    btn.innerHTML = '<span class="st">' + esc(f.status || "··") + "</span><span>" + esc(f.path) + "</span>";
+    const holder = document.createElement("div");
+    btn.addEventListener("click", async () => {
+      if (holder.innerHTML) { holder.innerHTML = ""; return; }
+      holder.innerHTML = '<div class="diff"><div>Loading…</div></div>';
+      try {
+        const d = await api("/api/projects/" + encodeURIComponent(p.id) +
+          "/git/diff?path=" + encodeURIComponent(f.path));
+        holder.innerHTML = diffHtml(d.diff || "(no diff — untracked or binary file)");
+      } catch (e) { holder.innerHTML = '<div class="diff"><div>' + esc(e.message) + "</div></div>"; }
+    });
+    body.appendChild(btn);
+    body.appendChild(holder);
+  }
+}
+function diffHtml(diff) {
+  const lines = diff.split("\n").map((line) => {
+    let cls = "";
+    if (line.startsWith("@@")) cls = "hunk";
+    else if (line.startsWith("+") && !line.startsWith("+++")) cls = "add";
+    else if (line.startsWith("-") && !line.startsWith("---")) cls = "del";
+    return '<div class="' + cls + '">' + esc(line || " ") + "</div>";
+  }).join("");
+  return '<div class="diff">' + lines + "</div>";
+}
+
+/* ----------------------------------------------------------- approvals */
+function renderApprovals(body) {
+  let html = "";
+  if (!approvals.pending.length) {
+    html += '<div class="empty"><div class="big">Nothing waiting</div>' +
+      "When Muse wants to do something important, it asks here first.</div>";
+  }
+  body.innerHTML = html;
+  for (const a of approvals.pending) {
+    const card = document.createElement("div");
+    card.className = "approval";
+    card.innerHTML = '<div class="sum">' + esc(a.summary) + "</div>" +
+      '<div class="meta">' + esc(a.tool) + (a.project ? " · " + esc(a.project) : "") +
+      ' · expires in <span class="left" data-exp="' + a.expires_in_secs + '"></span></div>' +
+      '<div class="btn-row"><button class="btn btn-accent">Approve</button>' +
+      '<button class="btn btn-quiet">Deny</button></div>';
+    const [approveBtn, denyBtn] = card.querySelectorAll("button");
+    approveBtn.addEventListener("click", () => decide(a.id, true));
+    denyBtn.addEventListener("click", () => decide(a.id, false));
+    body.appendChild(card);
+  }
+  if (approvals.history.length) {
+    const hist = document.createElement("div");
+    hist.className = "history";
+    hist.innerHTML = "<h3>Recent decisions</h3>" + approvals.history.map((h) =>
+      '<div class="hist-row"><span class="dec ' + esc(h.decision) + '">' + esc(h.decision) +
+      "</span><span>" + esc(h.target || "") + "</span><span>" +
+      esc(String(h.ts || "").replace("T", " ").slice(0, 16)) + "</span></div>").join("");
+    body.appendChild(hist);
+  }
+  tickCountdowns();
+}
+async function decide(id, approve) {
+  try {
+    await api("/api/approvals/" + encodeURIComponent(id) + (approve ? "/approve" : "/deny"),
+      {method: "POST", body: "{}"});
+    toast(approve ? "Approved" : "Denied");
+    await loadApprovals();
+    if (currentTab === "approvals") renderTab();
+  } catch (e) { toast(e.message); }
+}
+function tickCountdowns() {
+  const elapsed = Math.floor((Date.now() - approvalsFetchedAt) / 1000);
+  document.querySelectorAll("[data-exp]").forEach((el) => {
+    const left = Math.max(0, Number(el.dataset.exp) - elapsed);
+    el.textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
+  });
+}
+setInterval(tickCountdowns, 1000);
+
+
+
+
+/* ------------------------------------------------------------ activity */
+let activityFilter = "changes";
+let activityTimer = null;
+const ACTIVITY_LABELS = {
+  write_file: "Wrote file", patch_file: "Edited file", delete_file: "Deleted file",
+  run_command: "Ran command", run_shell: "Ran shell command",
+  read_file: "Read file", list_dir: "Listed folder", search_text: "Searched code",
+  git_status: "Checked git status", git_diff: "Viewed git diff",
+  bridge_info: "Checked bridge", list_tasks: "Read tasks", post_update: "Posted update",
+  approval_request: "Approval requested", approval_approved: "Approval approved",
+  approval_denied: "Approval denied", approval_execute: "Approved action ran",
+  approval_rejected: "Approval rejected",
+};
+async function renderActivity(body) {
+  const p = current();
+  body.innerHTML =
+    '<div id="activity-bar"><div class="seg">' +
+    '<button data-filter="changes">Changes only</button>' +
+    '<button data-filter="all">All</button></div><span class="grow"></span>' +
+    '<button class="btn btn-quiet" id="activity-refresh">Refresh</button></div>' +
+    '<div id="activity-list"><div class="empty">Loading…</div></div>';
+  body.querySelectorAll(".seg button").forEach((b) => {
+    b.classList.toggle("active", b.dataset.filter === activityFilter);
+    b.addEventListener("click", () => { activityFilter = b.dataset.filter; renderActivity(body); });
+  });
+  $("#activity-refresh").addEventListener("click", () => loadActivity(p));
+  await loadActivity(p);
+  clearInterval(activityTimer);
+  activityTimer = setInterval(() => {
+    if (currentTab === "activity" && current() && current().id === p.id) loadActivity(p, true);
+    else clearInterval(activityTimer);
+  }, 8000);
+}
+async function loadActivity(p, quiet) {
+  const list = $("#activity-list");
+  if (!list) return;
+  let data;
+  try {
+    data = await api("/api/projects/" + encodeURIComponent(p.id) +
+      "/activity?filter=" + activityFilter);
+  } catch (e) {
+    if (!quiet) list.innerHTML = '<div class="empty">' + esc(e.message) + "</div>";
+    return;
+  }
+  if (!data.entries.length) {
+    list.innerHTML = '<div class="empty"><div class="big">Nothing yet</div>' +
+      (activityFilter === "changes"
+        ? "When Muse edits files, runs commands or asks for approval, it shows up here."
+        : "No activity recorded for this project yet.") + "</div>";
+    return;
+  }
+  let html = "", lastDay = "";
+  for (const e of data.entries) {
+    const d = new Date(e.ts);
+    const day = isNaN(d) ? "" : d.toLocaleDateString(undefined,
+      {weekday: "long", day: "numeric", month: "long"});
+    if (day !== lastDay) { html += '<div class="day-head">' + esc(day) + "</div>"; lastDay = day; }
+    const time = isNaN(d) ? "" : d.toLocaleTimeString(undefined,
+      {hour: "2-digit", minute: "2-digit", hour12: false});
+    const label = ACTIVITY_LABELS[e.tool] || e.tool;
+    html += '<div class="act-row"><span class="act-time">' + esc(time) + "</span>" +
+      '<span class="act-label">' + esc(label) + "</span>" +
+      '<span class="act-target" title="' + esc(e.target || "") + '">' + esc(e.target || "") + "</span>" +
+      (e.ok ? '<span class="chip-ok">ok</span>'
+            : '<span class="chip-err">error</span>') + "</div>" +
+      (!e.ok && e.error ? '<div class="act-row"><span class="act-time"></span>' +
+        '<span class="act-err">' + esc(e.error) + "</span></div>" : "");
+  }
+  list.innerHTML = html;
+}
+
+/* -------------------------------------------------------- folder picker */
+let pickerPath = "";
+let pickerEntries = [];
+let manualMode = false;
+
+function openOverlay(id) { $(id).classList.add("open"); }
+function closeOverlays() {
+  document.querySelectorAll(".overlay").forEach((o) => o.classList.remove("open"));
+}
+document.querySelectorAll("[data-close]").forEach((b) =>
+  b.addEventListener("click", closeOverlays));
+document.querySelectorAll(".overlay").forEach((o) =>
+  o.addEventListener("click", (e) => { if (e.target === o) closeOverlays(); }));
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { closeOverlays(); closeMenu(); }
+});
+
+/* Desktop app (Tauri): native Windows folder dialog. Browser mode
+   keeps the in-UI browse modal below as the fallback. */
+const nativeDialog = () =>
+  (window.__TAURI__ && window.__TAURI__.dialog && window.__TAURI__.dialog.open) || null;
+let nativeMode = false;
+
+$("#add-project").addEventListener("click", async () => {
+  const open = nativeDialog();
+  if (open) {
+    let picked = null;
+    try {
+      picked = await open({directory: true, multiple: false,
+        title: "Pick a project folder"});
+    } catch (e) { picked = null; }
+    if (!picked) return; // cancelled in the native dialog
+    nativeMode = true;
+    manualMode = false;
+    pickerPath = String(picked);
+    $("#picker-browse").hidden = true;
+    $("#picker-manual").hidden = true;
+    $("#picker-toggle").hidden = true;
+    $("#picker-selected").textContent = pickerPath;
+    $("#project-name-input").value = "";
+    delete $("#project-name-input").dataset.touched;
+    autoName(pickerPath);
+    openOverlay("#picker-overlay");
+    return;
+  }
+  nativeMode = false;
+  $("#picker-toggle").hidden = false;
+  manualMode = false;
+  $("#picker-browse").hidden = false;
+  $("#picker-manual").hidden = true;
+  $("#picker-toggle").textContent = "Type the path instead";
+  $("#project-name-input").value = "";
+  $("#picker-filter").value = "";
+  openOverlay("#picker-overlay");
+  await browse("");
+});
+$("#picker-toggle").addEventListener("click", () => {
+  manualMode = !manualMode;
+  $("#picker-browse").hidden = manualMode;
+  $("#picker-manual").hidden = !manualMode;
+  $("#picker-toggle").textContent = manualMode ? "Browse folders instead" : "Type the path instead";
+  if (manualMode && pickerPath) $("#manual-path").value = pickerPath;
+});
+$("#picker-hidden").addEventListener("change", () => browse(pickerPath));
+$("#picker-filter").addEventListener("input", renderPickerList);
+$("#manual-path").addEventListener("input", (e) => autoName(e.target.value));
+
+async function browse(path) {
+  const hidden = $("#picker-hidden").checked ? "1" : "0";
+  let data;
+  try {
+    data = await api("/ui/api/browse?path=" + encodeURIComponent(path) + "&hidden=" + hidden);
+  } catch (e) { toast(e.message); return; }
+  pickerPath = data.path || "";
+  pickerEntries = data.entries || [];
+  const crumbs = $("#crumbs");
+  crumbs.innerHTML = "";
+  const rootBtn = document.createElement("button");
+  rootBtn.className = "crumb";
+  rootBtn.textContent = "Drives";
+  rootBtn.addEventListener("click", () => browse(""));
+  crumbs.appendChild(rootBtn);
+  for (const c of data.breadcrumbs || []) {
+    const sep = document.createElement("span");
+    sep.className = "crumb-sep";
+    sep.textContent = "›";
+    crumbs.appendChild(sep);
+    const b = document.createElement("button");
+    b.className = "crumb";
+    b.textContent = c.name;
+    b.addEventListener("click", () => browse(c.path));
+    crumbs.appendChild(b);
+  }
+  $("#picker-selected").textContent = pickerPath || "Pick a drive to start";
+  autoName(pickerPath);
+  renderPickerList();
+}
+function renderPickerList() {
+  const filter = $("#picker-filter").value.trim().toLowerCase();
+  const list = $("#picker-list");
+  list.innerHTML = "";
+  const shown = pickerEntries.filter((e) => e.name.toLowerCase().includes(filter));
+  if (!shown.length) {
+    list.innerHTML = '<div class="empty" style="padding:28px 0">No folders here.</div>';
+    return;
+  }
+  for (const e of shown) {
+    const b = document.createElement("button");
+    b.className = "pick";
+    b.innerHTML = "<span>" + esc(e.name) + '</span><span class="kind">' +
+      esc(e.kind === "drive" ? "drive" : "") + "</span>";
+    b.addEventListener("click", () => browse(e.path));
+    list.appendChild(b);
+  }
+}
+function autoName(path) {
+  const input = $("#project-name-input");
+  if (input.dataset.touched) return;
+  const parts = String(path || "").split(/[\\/]/).filter(Boolean);
+  input.value = parts.length ? parts[parts.length - 1] : "";
+}
+$("#project-name-input").addEventListener("input", (e) => { e.target.dataset.touched = "1"; });
+$("#picker-add").addEventListener("click", async () => {
+  const root = manualMode ? $("#manual-path").value.trim() : pickerPath;
+  const name = $("#project-name-input").value.trim();
+  if (!root) { toast("Pick a folder first"); return; }
+  if (!name) { toast("Give the project a name"); return; }
+  try {
+    const r = await api("/api/projects", {method: "POST", body: JSON.stringify({name, root})});
+    closeOverlays();
+    toast("Project added");
+    currentId = r.project.id;
+    localStorage.setItem("wasla.project", currentId);
+    await loadAll();
+  } catch (e) { toast(e.message); }
+});
+
+/* ---------------------------------------------------------- clipboard */
+async function copyText(text, msg) {
+  try { await navigator.clipboard.writeText(text); toast(msg); return; }
+  catch (e) { /* fall through to the textarea trick (webview-safe) */ }
+  const ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); toast(msg); }
+  catch (e) { toast("Copy failed"); }
+  ta.remove();
+}
+async function copyMcpToken() {
+  try {
+    const r = await api("/api/token/copy", {method: "POST", body: "{}"});
+    await copyText(r.token, "MCP token copied — paste it only into Muse's secure link");
+  } catch (e) { toast(e.message); }
+}
+
+/* --------------------------------------------------------- setup guide */
+function openGuide() {
+  if (status) $("#guide-serve-cmd").textContent = status.tailscale_serve_command;
+  closeOverlays();
+  openOverlay("#guide-overlay");
+}
+$("#guide-add").addEventListener("click", () => {
+  closeOverlays();
+  $("#add-project").click();
+});
+$("#guide-copy-winget").addEventListener("click", () =>
+  copyText("winget install --id Tailscale.Tailscale -e", "Command copied"));
+$("#guide-copy-serve").addEventListener("click", () => {
+  if (status) copyText(status.tailscale_serve_command, "Command copied");
+});
+$("#guide-copy-token").addEventListener("click", copyMcpToken);
+
+/* ------------------------------------------------------------- settings */
+$("#settings-btn").addEventListener("click", () => {
+  if (!status) return;
+  $("#settings-sub").textContent = "Wasla " + status.version + " · port " + status.port +
+    " · up " + Math.floor(status.uptime_secs / 60) + " min";
+  const chip = (id, label, on) => {
+    const el = $(id);
+    el.textContent = label;
+    el.classList.toggle("on", !!on);
+  };
+  chip("#chip-approval", status.approval_gate ? "asks first" : "no approval gate", status.approval_gate);
+  chip("#chip-secrets", status.allow_secrets ? "secrets open" : "secrets locked", !status.allow_secrets);
+  chip("#chip-shell", status.allow_shell ? "shell on" : "shell off", !status.allow_shell);
+  $("#perm-desc").textContent = "Programs: " + (status.allowed_programs || []).join(", ");
+  $("#data-folder").textContent = status.config_dir || "";
+  $("#new-token").style.display = "none";
+  openOverlay("#settings-overlay");
+});
+$("#copy-tailscale").addEventListener("click", () => {
+  if (status) copyText(status.tailscale_serve_command, "Command copied");
+});
+$("#open-guide").addEventListener("click", openGuide);
+$("#copy-token").addEventListener("click", copyMcpToken);
+$("#regen-token").addEventListener("click", () => {
+  confirmDialog("Regenerate MCP token?",
+    "The old token stops working immediately. Muse needs the new one to reconnect.",
+    async () => {
+      try {
+        const r = await api("/api/token/regenerate", {method: "POST", body: "{}"});
+        const box = $("#new-token");
+        box.textContent = r.token;
+        box.style.display = "block";
+        openOverlay("#settings-overlay");
+        toast("New token created — copy it now");
+      } catch (e) { toast(e.message); }
+    });
+});
+$("#logout").addEventListener("click", async () => {
+  await fetch("/ui/logout", {method: "POST"}).catch(() => {});
+  location.href = "/ui/login";
+});
+
+/* -------------------------------------------------------------- confirm */
+let confirmAction = null;
+function confirmDialog(title, text, action) {
+  $("#confirm-title").textContent = title;
+  $("#confirm-text").textContent = text;
+  confirmAction = action;
+  openOverlay("#confirm-overlay");
+}
+$("#confirm-yes").addEventListener("click", async () => {
+  closeOverlays();
+  if (confirmAction) { const a = confirmAction; confirmAction = null; await a(); }
+});
+
+/* ----------------------------------------------------------------- load */
+async function loadApprovals() {
+  approvals = await api("/api/approvals");
+  approvalsFetchedAt = Date.now();
+  const badge = $("#approvals-badge");
+  badge.hidden = !approvals.pending.length;
+  badge.textContent = approvals.pending.length;
+}
+async function loadAll() {
+  const [st, pr] = await Promise.all([api("/api/status"), api("/api/projects")]);
+  status = st;
+  projects = pr.projects || [];
+  if (!current() && projects.length) currentId = projects[0].id;
+  $("#foot-version").textContent = "v" + status.version;
+  renderProjects();
+  await loadApprovals();
+  renderTab();
+  if (!projects.length && !sessionStorage.getItem("wasla.guideSeen")) {
+    sessionStorage.setItem("wasla.guideSeen", "1");
+    openGuide();
+  }
+}
+/* Desktop auto-login: the app injects a per-launch secret; exchange
+   it for the admin session cookie so no token paste is needed. In a
+   normal browser this is absent and the login page handles it. */
+async function desktopBootstrap() {
+  const secret = window.__WASLA_BOOTSTRAP__;
+  if (!secret) return;
+  const st = await fetch("/api/status").catch(() => null);
+  if (st && st.ok) return;
+  await fetch("/ui/bootstrap", {method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({secret})}).catch(() => {});
+}
+desktopBootstrap()
+  .then(() => loadAll())
+  .catch((e) => toast(e.message));
+setInterval(async () => {
+  try {
+    const before = approvals.pending.length;
+    await loadApprovals();
+    if (currentTab === "approvals" && approvals.pending.length !== before) renderTab();
+  } catch (e) { /* next poll retries */ }
+}, 5000);
+</script>
+</body>
+</html>

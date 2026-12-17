@@ -1,0 +1,13 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Wasla main window: core APIs plus the native folder dialog. The UI is served by the in-process bridge on 127.0.0.1, so the remote loopback origin is granted exactly these permissions and nothing else.",
+  "windows": ["main"],
+  "remote": {
+    "urls": ["http://127.0.0.1:*"]
+  },
+  "permissions": [
+    "core:default",
+    "dialog:allow-open"
+  ]
+}

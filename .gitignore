@@ -1,0 +1,35 @@
+# Rust build output
+/target/
+src-tauri/target/
+src-tauri/gen/
+
+# Installers and binaries (publish via GitHub Releases, not git)
+*.exe
+*.msi
+*.zip
+
+# Secrets — never commit these
+*.token
+wasla.token
+admin.token
+.env
+.env.*
+!.env.example
+
+# Wasla runtime data
+.wasla/
+
+# Logs and temp files
+*.log
+*.tmp
+*.bak
+
+# Operating system junk
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors and IDEs
+.vscode/
+.idea/
+*.swp

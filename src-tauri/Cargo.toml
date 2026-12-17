@@ -1,0 +1,36 @@
+[package]
+name = "wasla-desktop"
+version = "1.0.0"
+edition = "2021"
+description = "Wasla desktop app (Windows): runs the Wasla MCP bridge in-process and shows its UI in a native window with tray icon."
+license = "MIT"
+
+# Keep this crate out of the core workspace so `cargo build --release`
+# at the repo root still builds only the headless CLI.
+[workspace]
+
+[lib]
+name = "wasla_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[[bin]]
+name = "Wasla"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-dialog = "2"
+tauri-plugin-single-instance = "2"
+wasla = { path = ".." }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "sync"] }
+getrandom = "0.3"
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true

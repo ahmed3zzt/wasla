@@ -1,0 +1,41 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Wasla",
+  "version": "1.0.0",
+  "identifier": "com.ahmed.wasla",
+  "build": {
+    "frontendDist": "../desktop-ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis",
+      "msi"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      },
+      "nsis": {
+        "installMode": "currentUser"
+      }
+    },
+    "publisher": "Ahmed Ezz AlHimaly",
+    "shortDescription": "Let Muse work inside your project folders, with your approval for important actions.",
+    "longDescription": "Wasla is a local bridge on your Windows PC. You pick project folders; Muse can read, edit and test code inside them over your private Tailscale network. Important actions (deletes, installs, git push, shell) wait for your approval in the app, and secret files such as .env are always off-limits.",
+    "category": "DeveloperTool"
+  }
+}

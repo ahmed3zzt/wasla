@@ -1,0 +1,67 @@
+name: Build wasla (Windows)
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust (stable)
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Run tests
+        run: cargo test
+
+      - name: Build release exe
+        run: cargo build --release
+
+      - name: Stage artifact
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item target\release\wasla.exe dist\
+          Copy-Item README.md dist\
+          Copy-Item start.ps1 dist\
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: wasla-windows
+          path: dist/
+          if-no-files-found: error
+
+  build-desktop-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust (stable)
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install Tauri CLI
+        run: cargo install tauri-cli --version ^2 --locked
+
+      - name: Build desktop app
+        run: cargo tauri build
+
+      - name: Stage installer
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist-desktop | Out-Null
+          $installer = Get-Item src-tauri\target\release\bundle\nsis\Wasla_*_x64-setup.exe
+          Copy-Item $installer.FullName dist-desktop\
+          Copy-Item src-tauri\target\release\bundle\msi\*.msi dist-desktop\ -ErrorAction SilentlyContinue
+          Copy-Item SHARE_GUIDE.md dist-desktop\
+          Copy-Item README.md dist-desktop\
+          Write-Host "Installer: $($installer.Name)"
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: wasla-1.0.0-windows-installer
+          path: dist-desktop/
+          if-no-files-found: error
