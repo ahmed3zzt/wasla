@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Wasla — وصلة | Use Muse as your coding agent</title>
-<meta name="description" content="Wasla lets Muse work as your coding agent inside your project folders, safely, over your private Tailscale network. وصلة بتخلي Muse يشتغل كـcoding agent جوه مشروعك بأمان.">
+<title>Wasla — وصلة | Use any AI assistant as your coding agent</title>
+<meta name="description" content="Wasla lets your AI assistant work as a coding agent inside your project folders, safely, over your private Tailscale network. Works with Muse and other MCP-compatible assistants. وصلة بتخلي مساعد الـAI بتاعك يشتغل كـcoding agent جوه مشروعك بأمان.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e2026'/%3E%3Ctext x='32' y='45' font-family='Arial' font-size='38' font-weight='bold' fill='%23e8b34b' text-anchor='middle'%3EW%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,8 +35,8 @@
   <section class="hero">
     <div class="hero-text reveal">
       <svg class="logo logo-big" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1e2026"/><text x="32" y="46" font-family="Rubik,Arial,sans-serif" font-size="38" font-weight="800" fill="#e8b34b" text-anchor="middle">W</text></svg>
-      <h1 data-i18n="hero_title">Use Muse as your coding agent.</h1>
-      <p class="hero-sub" data-i18n="hero_sub">Wasla connects Muse to your project folders on your PC. It edits real files, runs your tests, and asks before anything important.</p>
+      <h1 data-i18n="hero_title">Use any AI assistant as your coding agent.</h1>
+      <p class="hero-sub" data-i18n="hero_sub">Wasla connects your AI assistant — Muse, Cursor, Windsurf and other MCP-compatible tools — to your project folders. It edits real files, runs your tests, and asks before anything important.</p>
       <div class="hero-cta">
         <a class="btn btn-gold" href="https://github.com/ahmed3zzt/wasla/releases/latest/download/Wasla_1.0.0_x64-setup.exe" data-i18n="hero_download">⬇ Download for Windows</a>
         <a class="btn btn-ghost" href="https://github.com/ahmed3zzt/wasla" target="_blank" rel="noopener">GitHub</a>
@@ -61,7 +61,7 @@
         <div class="app-main">
           <div class="approval-card">
             <p class="approval-what"><code>git commit</code></p>
-            <p class="approval-why" data-i18n="app_why">Muse wants your approval.</p>
+            <p class="approval-why" data-i18n="app_why">Your assistant wants your approval.</p>
             <div class="approval-btns">
               <span class="mini-btn mini-approve" data-i18n="app_approve">Approve</span>
               <span class="mini-btn mini-deny" data-i18n="app_deny">Deny</span>
@@ -81,8 +81,8 @@
     <h2 class="reveal" data-i18n="how_title">How it works</h2>
     <div class="steps">
       <article class="step reveal"><span class="step-num">1</span><h3 data-i18n="how_1t">Add your project</h3><p data-i18n="how_1">Pick a folder in Wasla. Only that folder is reachable.</p></article>
-      <article class="step reveal"><span class="step-num">2</span><h3 data-i18n="how_2t">Connect Muse</h3><p data-i18n="how_2">One Tailscale command + your token, through Muse's secure setup.</p></article>
-      <article class="step reveal"><span class="step-num">3</span><h3 data-i18n="how_3t">Just ask</h3><p data-i18n="how_3">Muse codes in your project. You approve anything important.</p></article>
+      <article class="step reveal"><span class="step-num">2</span><h3 data-i18n="how_2t">Connect your assistant</h3><p data-i18n="how_2">One Tailscale command + your token, through your assistant's secure setup.</p></article>
+      <article class="step reveal"><span class="step-num">3</span><h3 data-i18n="how_3t">Just ask</h3><p data-i18n="how_3">Your assistant codes in your project. You approve anything important.</p></article>
     </div>
   </section>
 
@@ -113,7 +113,7 @@
       <li class="reveal"><p data-i18n="setup_3">Open Wasla → Add project → pick your folder.</p></li>
       <li class="reveal"><div><p data-i18n="setup_4">Run in PowerShell:</p>
         <div class="code-row" dir="ltr"><code id="serveCmd">tailscale serve --bg 8765</code><button class="copy-btn" type="button" data-copy="serveCmd" data-i18n="copy">Copy</button></div></div></li>
-      <li class="reveal"><p data-i18n="setup_5">Wasla Settings → Copy MCP token → give it to Muse in its secure setup. Never paste it in chat.</p></li>
+      <li class="reveal"><p data-i18n="setup_5">Wasla Settings → Copy MCP token → give it to your assistant in its secure setup. Never paste it in chat.</p></li>
     </ol>
   </section>
 
@@ -147,7 +147,7 @@
     <h2 class="reveal" data-i18n="faq_title">FAQ</h2>
     <div class="faq-list">
       <details class="reveal"><summary data-i18n="faq_1q">Is my PC exposed to the internet?</summary><p data-i18n="faq_1a">No. Wasla is reachable only inside your private Tailscale network, with your secret token.</p></details>
-      <details class="reveal"><summary data-i18n="faq_2q">Can Muse read my .env?</summary><p data-i18n="faq_2a">Never. Secrets are blocked in Wasla itself.</p></details>
+      <details class="reveal"><summary data-i18n="faq_2q">Can the assistant read my .env?</summary><p data-i18n="faq_2a">Never. Secrets are blocked in Wasla itself.</p></details>
       <details class="reveal"><summary data-i18n="faq_3q">Does my PC need to stay on?</summary><p data-i18n="faq_3a">Yes. Quit Wasla from the tray and the connection is cut.</p></details>
       <details class="reveal"><summary data-i18n="faq_4q">Why the Windows warning?</summary><p data-i18n="faq_4a">The installer isn't code-signed yet. The source is public on GitHub.</p></details>
     </div>

@@ -1,17 +1,19 @@
 # Wasla — وصلة
 
-**Use Muse as your coding agent, right inside your project.**
+**Use any AI assistant as your coding agent, right inside your project.**
 
-Wasla is a Windows desktop app that connects Muse to the project folders you choose on your PC, over your private [Tailscale](https://tailscale.com) network. Muse reads your codebase, edits real files, runs your tests and fixes what fails — while you approve anything important.
+Wasla is a Windows desktop app that connects your AI assistant to the project folders you choose on your PC, over your private [Tailscale](https://tailscale.com) network. Your assistant reads your codebase, edits real files, runs your tests and fixes what fails — while you approve anything important.
+
+Wasla speaks [MCP](https://modelcontextprotocol.io), the open protocol for AI tools, so it is not tied to one assistant: it works with Muse today, and other MCP-compatible assistants and editors — such as Cursor, Windsurf, Cline or VS Code — can connect the same way.
 
 🌐 Website: https://ahmed3zzt.github.io/wasla/
 ⬇️ Download: https://github.com/ahmed3zzt/wasla/releases/latest
 
 ## Chat assistant vs. coding agent
 
-| Muse in chat only | Muse with Wasla |
+| AI assistant in chat only | AI assistant with Wasla |
 | --- | --- |
-| You copy code back and forth | Muse edits the real files itself |
+| You copy code back and forth | The assistant edits the real files itself |
 | It can't see your project | It explores your codebase |
 | It can't run your tests | It runs tests and fixes failures |
 | You apply every change by hand | You just review and approve |
@@ -22,14 +24,14 @@ Wasla is a Windows desktop app that connects Muse to the project folders you cho
 - ✅ **Approvals** — deletes, installs, `git commit`/`push` and sensitive config wait for your decision in the app.
 - 🔒 **Secrets locked** — `.env`, private keys and certificates can never be opened.
 - ↩️ **Undo built in** — every write keeps a backup; deletes go to a trash folder in the project.
-- 🧾 **Activity log** — everything Muse did: files, commands, approvals.
+- 🧾 **Activity log** — everything the assistant did: files, commands, approvals.
 - 🖥️ **Desktop app** — Tauri 2 + system tray. Close the window, Wasla keeps running; quit from the tray to cut access.
 
 ## Permission model
 
 Enforced by Wasla itself, not by a prompt:
 
-| Tier | What Muse can do |
+| Tier | What the assistant can do |
 | --- | --- |
 | **Free** | Read, search and edit project files; run dev commands (`bun`, `git`, `cargo`, `node`…); view git status/diffs |
 | **Ask first** | Delete files, install packages, `git commit`/`push`/`checkout`/`reset`, edit sensitive config, shell commands |
@@ -48,9 +50,9 @@ Wasla listens only on `127.0.0.1`. It is reachable solely through your private t
    tailscale serve --bg 8765
    ```
 
-5. In Wasla, **Settings → Copy MCP token**, then connect Muse using your Tailscale address (`https://<machine>.<tailnet>.ts.net/mcp`) and the token through Muse's secure setup. Never paste the token in chat.
+5. In Wasla, **Settings → Copy MCP token**, then connect your assistant using your Tailscale address (`https://<machine>.<tailnet>.ts.net/mcp`) and the token through its secure setup. Never paste the token in chat.
 
-Then just ask Muse to build, fix or explain — it works in your project, and important actions wait for your approval in the app.
+Then just ask your assistant to build, fix or explain — it works in your project, and important actions wait for your approval in the app.
 
 ## Build from source
 
