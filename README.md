@@ -54,6 +54,36 @@ Wasla listens only on `127.0.0.1`. It is reachable solely through your private t
 
 Then just ask your assistant to build, fix or explain — it works in your project, and important actions wait for your approval in the app.
 
+## Connect your AI assistant
+
+Send this prompt to any MCP-compatible assistant. Replace `<WASLA_URL>` with `http://127.0.0.1:8765/mcp` if the assistant runs on the same PC, or your Tailscale address `https://<device>.<tailnet>.ts.net/mcp`, and `<MCP_TOKEN>` with the token from Wasla **Settings → Copy MCP token** (put it in the assistant's MCP settings, never share it).
+
+Note: the prompt alone doesn't connect anything — the assistant must support MCP, and the connection itself is added in its settings with the URL and token above. The prompt makes it understand Wasla and work on it correctly from the first message.
+
+```text
+You are my coding agent. Connect to Wasla, my local MCP dev bridge, and work directly inside my real project folders on my PC.
+
+Connection details:
+- MCP server name: wasla
+- Transport: Streamable HTTP
+- URL: <WASLA_URL>
+- Auth: Authorization: Bearer <MCP_TOKEN>
+
+If you can add MCP servers yourself, add Wasla with the details above now. If you cannot, give me the exact config/settings steps for your platform, then wait for me to confirm it is connected.
+
+After connecting:
+1. Call bridge_info first and tell me which projects are connected.
+2. Work only inside those connected project folders.
+3. Never read or ask for secrets: no .env files, keys, tokens, or credentials.
+4. You may freely read, search, write, and patch code and project files, and run ordinary dev commands (tests, build, git status/diff).
+5. Ask me before anything important: deleting files, installing packages, git commit/push/pull/reset, shell commands, or editing sensitive config files.
+6. If a tool returns approval_required, stop, tell me what is waiting for my approval in the Wasla app, and only retry the same call with the approval_id after I confirm I approved it.
+7. After every change, verify it (read the file back and/or run the tests) and tell me exactly which files you changed.
+8. If the connection fails, do not keep retrying. Tell me to check that my PC is on, Wasla is running, and tailscale serve is up.
+
+My first task: <WRITE YOUR TASK HERE>
+```
+
 ## Build from source
 
 Requires [Rust](https://rustup.rs) and the Tauri 2 prerequisites.

@@ -49,6 +49,8 @@ const ar = {
   setup_4: "شغّل في PowerShell:",
   copy: "انسخ",
   setup_5: "إعدادات وصلة ← Copy MCP token ← ادّيه للمساعد في إعداده الآمن. أوعى تلصقه في الشات.",
+  connect_title: "وصّل مساعد الـAI بتاعك",
+  connect_sub: "ابعت البرومبت ده لأي مساعد بيدعم MCP. بدّل &lt;WASLA_URL&gt; بـ http://127.0.0.1:8765/mcp لو المساعد على نفس الجهاز، أو لينك Tailscale بتاعك https://&lt;device&gt;.&lt;tailnet&gt;.ts.net/mcp، و&lt;MCP_TOKEN&gt; بالتوكن من إعدادات وصلة ← Copy MCP token.",
   dl_title: "التحميل",
   dl_btn: "حمّل المثبّت",
   dl_releases_t: "الإصدارات",

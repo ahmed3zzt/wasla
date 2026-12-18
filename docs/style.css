@@ -202,6 +202,17 @@ h2{font-size:clamp(1.9rem,4.5vw,2.7rem);text-align:center;margin-bottom:1rem}
   padding:.35rem 1rem;font:inherit;font-weight:700;cursor:pointer;flex-shrink:0;transition:.2s;
 }
 .copy-btn:hover{background:var(--gold-bright)}
+.prompt-box{
+  position:relative;max-width:820px;margin:0 auto;
+  background:#000;border:1px solid var(--border);border-radius:14px;padding:1.2rem;
+}
+.prompt-box pre{
+  overflow:auto;max-height:340px;white-space:pre-wrap;word-break:break-word;
+  color:var(--cream);font-family:"JetBrains Mono",Consolas,monospace;
+  font-size:.82rem;line-height:1.55;
+}
+.prompt-box .copy-btn{position:absolute;top:.8rem;inset-inline-end:.8rem}
+
 
 /* ---------- Download ---------- */
 .dl-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4rem}
